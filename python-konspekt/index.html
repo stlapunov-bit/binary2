@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python 26/27 — конспект</title>
+<meta name="theme-color" content="#2f5f98">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#5b6877; --line:#d9dfe7;
+  --accent:#2f5f98; --accent-ink:#ffffff; --mark:#ffd43b; --code-bg:#0f1a26; --code-ink:#e3eaf2;
+  --k:#7fb4f5; --s:#a5d6a7; --c:#7b8a9a; --n:#f2a96b; --b:#e6c07b; --inline:#e8edf4;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e141b; --surface:#151d27; --ink:#e6ebf1; --muted:#93a1b1; --line:#263241;
+    --accent:#7fb0e8; --accent-ink:#0e141b; --inline:#1f2a37; --code-bg:#0a1018;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e141b; --surface:#151d27; --ink:#e6ebf1; --muted:#93a1b1; --line:#263241;
+  --accent:#7fb0e8; --accent-ink:#0e141b; --inline:#1f2a37; --code-bg:#0a1018;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--accent);color:var(--accent-ink);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;display:flex;gap:8px;align-items:center}
+header .ttl{font-weight:700;font-size:1.05rem;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:transparent;border:0;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:inherit}
+.ib:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#q{flex:1;min-width:0;height:40px;border-radius:10px;border:0;padding:0 12px;font:inherit;font-size:16px;background:rgba(255,255,255,.95);color:#16202b}
+#side{position:fixed;z-index:15;top:0;bottom:0;left:0;width:min(86vw,340px);background:var(--surface);border-right:1px solid var(--line);
+  transform:translateX(-102%);transition:transform .2s ease;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 64px) 0 calc(env(safe-area-inset-bottom,0px) + 16px)}
+#side.open{transform:none}
+#scrim{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.4);display:none}
+#scrim.on{display:block}
+#side a{display:flex;gap:10px;align-items:baseline;padding:11px 16px;color:var(--ink);text-decoration:none;border-left:5px solid transparent}
+#side a .no{min-width:1.6em;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+#side a.active{border-left-color:var(--mark);background:var(--bg);font-weight:600}
+#side a.done .nm::after{content:" ✓";color:var(--accent)}
+#side .empty{padding:16px;color:var(--muted)}
+main{max-width:760px;margin:0 auto;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+h2{font-size:1.55rem;line-height:1.25;margin:.2em 0 .8em}
+h3{font-size:1.15rem;margin:1.8em 0 .5em}
+p{margin:.7em 0}
+ul{padding-left:1.25em;margin:.7em 0}
+li{margin:.35em 0}
+code{font:0.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--inline);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:1em -4px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;font-size:.86rem;line-height:1.55;color:inherit;white-space:pre}
+.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c);font-style:italic}.n{color:var(--n)}.b{color:var(--b)}
+.tw{overflow-x:auto;margin:1em 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:600}
+tr:last-child td{border-bottom:0}
+mark{background:var(--mark);color:#16202b;border-radius:3px}
+.pager{display:flex;gap:10px;margin-top:2.2em}
+.pager button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.pager button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.pager button:disabled{opacity:.4;cursor:default}
+.hint{color:var(--muted);font-size:.9rem;margin-top:.4em}
+@media (min-width:900px){
+  #side{transform:none;top:auto;position:fixed;top:0;padding-top:72px}
+  #scrim{display:none!important}
+  header #menu{display:none}
+  main{margin-left:340px;margin-right:auto;max-width:820px;padding-left:36px;padding-right:36px}
+  body{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){#side{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="menu" aria-label="Темы"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <span class="ttl">Python 26/27</span>
+  <input id="q" type="search" placeholder="Поиск по конспекту" aria-label="Поиск по конспекту" autocomplete="off">
+  <button class="ib" id="theme" aria-label="Сменить тему оформления"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+</header>
+<nav id="side" aria-label="Темы"></nav>
+<div id="scrim"></div>
+<main id="main">
+<section class="topic" id="t0" hidden><h2>1. Знакомство со средой</h2>
+<p><strong>Программа</strong> — набор инструкций, понятных компьютеру. Языки бывают <em>компилируемые</em> (C++, Java: код переводится заранее целиком, работает быстрее) и <em>интерпретируемые</em> (Python, JavaScript: интерпретатор выполняет код команда за командой, разрабатывать проще). Python создал Гвидо ван Россум в 1991 году.</p>
+<p><strong>Настройка:</strong> Python с python.org (галочка <em>Add Python to PATH</em>), среда VSCode (плагины Python и Black Formatter), файлы с расширением <code>.py</code>. В курсе используется Python 3.13. Задачи проверяет тестирующая система, частые вердикты: «неверный ответ» (код работает, но делает не то) и «ошибка оформления» (опечатка или нарушение PEP8).</p>
+<p><strong>PEP8</strong> — правила оформления кода. Без них задача не принимается. Автоформатирование в VSCode: <code>Shift + Alt + F</code>.</p>
+<ul><li>имена переменных: <code>lower_case_with_underscores</code>, по-английски, не с цифры, не ключевые слова;</li><li>пробел вокруг <code>=</code> и операторов, пробел после запятой;</li><li>нет пробела между именем функции и <code>(</code>;</li><li>длина строки до 79 символов (в проверяющей системе — до 110).</li></ul>
+<h3>print, переменные, input</h3>
+<pre><code><span class="b">print</span>(<span class="s">'Привет!'</span>)                  <span class="c"># вывод</span>
+<span class="b">print</span>(<span class="s">'Наша'</span>, <span class="s">'вторая'</span>, <span class="s">'программа'</span>)  <span class="c"># через запятую — вывод через пробел</span>
+<span class="b">print</span>(<span class="n">2</span>, <span class="s">'+'</span>, <span class="n">3</span>, <span class="s">'='</span>, <span class="n">2</span> + <span class="n">3</span>)      <span class="c"># 2 + 3 = 5</span>
+<span class="b">print</span>()                           <span class="c"># пустая строка</span>
+
+cat_name = <span class="s">'Пудинг'</span>               <span class="c"># присваивание: справа значение, слева имя</span>
+cat_name = <span class="s">'Поганец'</span>              <span class="c"># значение можно менять в любой момент</span>
+
+name = <span class="b">input</span>(<span class="s">'Как тебя зовут? '</span>)  <span class="c"># input() всегда возвращает строку</span></code></pre>
+<ul><li>Python <strong>регистрозависим</strong>: <code>print</code>, а не <code>Print</code>.</li><li>Python — язык с <strong>динамической типизацией</strong>: переменной можно присвоить значение любого типа.</li><li>Кавычки <code>'...'</code> и <code>"..."</code> равнозначны, держитесь одного вида. Многострочные строки — <code>'''...'''</code> или <code>"""..."""</code>.</li><li>Комментарий — всё после <code>#</code>. Объясняйте, <em>зачем</em> код, а не <em>что</em> он делает.</li><li><code>b = a</code> копирует значение; дальнейшее изменение <code>a</code> на <code>b</code> не влияет (для чисел и строк).</li><li>Перед выполнением функции вычисляются её аргументы.</li><li>Частые ошибки: <code>NameError</code> (опечатка в имени), <code>SyntaxError</code> (например, не закрыта кавычка). Сообщения об ошибках читайте внимательно: они подсказывают, что не так.</li></ul></section>
+<section class="topic" id="t1" hidden><h2>2. Простые встроенные функции, math</h2>
+<h3>Типы данных и преобразование</h3>
+<div class="tw"><table><thead><tr><th>Тип</th><th>Что это</th><th>Пример</th></tr></thead><tbody><tr><td><code>int</code></td><td>целое число</td><td><code>42</code></td></tr><tr><td><code>float</code></td><td>вещественное число</td><td><code>3.14</code></td></tr><tr><td><code>str</code></td><td>строка</td><td><code>'5'</code></td></tr><tr><td><code>bool</code></td><td>логическое значение</td><td><code>True</code>, <code>False</code></td></tr></tbody></table></div>
+<p><code>5</code> и <code>'5'</code> — разные вещи. Результат <code>input()</code> — строка, поэтому его надо преобразовывать:</p>
+<pre><code>a = <span class="b">int</span>(<span class="b">input</span>())      <span class="c"># из строки в целое</span>
+b = <span class="b">float</span>(<span class="b">input</span>())    <span class="c"># из строки в вещественное</span>
+<span class="b">print</span>(<span class="s">'5'</span> + <span class="n">5</span>)        <span class="c"># ошибка: строку и число не сложить</span></code></pre>
+<p>Функции <code>int()</code>, <code>float()</code>, <code>str()</code>, <code>bool()</code> преобразуют значение к нужному типу. <code>type(x)</code> показывает тип.</p>
+<h3>Операции над числами</h3>
+<div class="tw"><table><thead><tr><th>Операция</th><th>Значение</th></tr></thead><tbody><tr><td><code>+ - *</code></td><td>сложение, вычитание, умножение</td></tr><tr><td><code>/</code></td><td>обычное деление (результат всегда <code>float</code>)</td></tr><tr><td><code>//</code></td><td>целочисленное деление</td></tr><tr><td><code>%</code></td><td>остаток от деления</td></tr><tr><td><code>**</code></td><td>возведение в степень</td></tr></tbody></table></div>
+<p>Приоритет как в математике, скобки меняют порядок. Функция <code>round(x)</code> использует <strong>банковское округление</strong> (до ближайшего чётного, если дробная часть ровно <code>.5</code>), <code>round(x, n)</code> округляет до <code>n</code> знаков. Есть также <code>abs()</code>, <code>pow()</code>, <code>divmod()</code>.</p>
+<h3>Операции над строками</h3>
+<pre><code><span class="s">'ab'</span> + <span class="s">'cd'</span>     <span class="c"># 'abcd' — конкатенация</span>
+<span class="s">'ab'</span> * <span class="n">3</span>        <span class="c"># 'ababab' — повторение</span>
+name, age = <span class="s">'Аня'</span>, <span class="n">15</span>
+<span class="b">print</span>(<span class="s">f'{name} — {age} лет'</span>)        <span class="c"># f-строка: переменные подставляются в {}</span>
+<span class="b">print</span>(<span class="s">f'{3.14159:.2f}'</span>)             <span class="c"># 3.14 — форматирование числа</span></code></pre>
+<p><strong>f-строки</strong> — основной удобный способ собрать текст из переменных.</p>
+<h3>min() и max()</h3>
+<p><code>min(a, b, c)</code> и <code>max(a, b, c)</code> возвращают наименьшее и наибольшее значение. Строки сравниваются лексикографически, заглавные буквы «меньше» строчных. Если передать одну строку, она рассматривается как набор букв. Смешивать числа и строки нельзя (ошибка).</p>
+<h3>Модуль math</h3>
+<pre><code><span class="k">import</span> math          <span class="c"># по PEP8 — в самом начале программы, отделяется пустой строкой</span>
+
+math.sqrt(<span class="n">16</span>)        <span class="c"># 4.0</span>
+math.pi              <span class="c"># 3.14159...</span>
+math.floor(<span class="n">2.7</span>)      <span class="c"># 2 — вниз</span>
+math.ceil(<span class="n">2.1</span>)       <span class="c"># 3 — вверх</span>
+math.factorial(<span class="n">5</span>)    <span class="c"># 120</span>
+math.gcd(<span class="n">12</span>, <span class="n">18</span>)     <span class="c"># 6</span></code></pre>
+<p>Полный список функций — в документации модуля.</p></section>
+<section class="topic" id="t2" hidden><h2>3. Условный оператор</h2>
+<pre><code><span class="k">if</span> age &gt;= <span class="n">18</span>:
+    <span class="b">print</span>(<span class="s">'Взрослый'</span>)
+<span class="k">elif</span> age &gt;= <span class="n">14</span>:
+    <span class="b">print</span>(<span class="s">'Подросток'</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">'Ребёнок'</span>)</code></pre>
+<ul><li>После условия ставится <code>:</code>, тело записывается с <strong>отступом в 4 пробела</strong>.</li><li>Условия в цепочке <code>if / elif / else</code> проверяются сверху вниз; как только одно сработало, остальные пропускаются.</li><li>Операторы сравнения: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> (с пробелом с каждой стороны). Один <code>=</code> — это присваивание!</li><li>Python поддерживает <strong>двойные сравнения</strong>: <code>0 &lt; x &lt; 10</code>.</li></ul>
+<h3>Логические операторы</h3>
+<ul><li><code>and</code> — истинно, если истинны оба условия;</li><li><code>or</code> — истинно, если истинно хотя бы одно;</li><li><code>not</code> — отрицание.</li></ul>
+<p>Приоритет: <code>not</code>, потом <code>and</code>, потом <code>or</code>. Сомневаетесь — ставьте скобки.</p>
+<h3>Вложенные условия и <code>pass</code></h3>
+<p>Условия можно вкладывать друг в друга, но глубокая вложенность плохо читается — лучше объединять условия через <code>and</code>/<code>or</code>. Команда <code>pass</code> — заглушка, которая ничего не делает, но не даёт коду упасть с синтаксической ошибкой.</p>
+<h3>Подстроки и спецсимволы</h3>
+<pre><code><span class="s">'кот'</span> <span class="k">in</span> <span class="s">'мой кот Пудинг'</span>      <span class="c"># True — проверка вхождения подстроки</span>
+<span class="s">'дракон'</span> <span class="k">not</span> <span class="k">in</span> text           <span class="c"># так правильно (а не not ('дракон' in text))</span>
+<span class="b">print</span>(<span class="s">'Строка 1\nСтрока 2'</span>)    <span class="c"># \n — перенос строки, \t — табуляция</span></code></pre>
+<h3>match-case</h3>
+<p>Оператор выбора (аналог <code>switch</code>) для сравнения значения с несколькими вариантами:</p>
+<pre><code><span class="k">match</span> command:
+    <span class="k">case</span> <span class="s">'start'</span>:
+        <span class="b">print</span>(<span class="s">'Запуск'</span>)
+    <span class="k">case</span> <span class="s">'stop'</span>:
+        <span class="b">print</span>(<span class="s">'Остановка'</span>)
+    <span class="k">case</span> _:                 <span class="c"># любой другой вариант</span>
+        <span class="b">print</span>(<span class="s">'Неизвестная команда'</span>)</code></pre></section>
+<section class="topic" id="t3" hidden><h2>4. Цикл while</h2>
+<pre><code>count = <span class="n">0</span>
+<span class="k">while</span> count &lt; <span class="n">5</span>:        <span class="c"># пока условие истинно</span>
+    <span class="b">print</span>(count)
+    count += <span class="n">1</span>          <span class="c"># изменяем переменную, иначе цикл не закончится</span></code></pre>
+<ul><li>Условие проверяется <strong>перед каждым заходом</strong> в цикл. Если оно сразу ложно, тело не выполнится ни разу.</li><li><strong>Бесконечный цикл</strong>: <code>while True:</code>. Прервать зависшую программу — <code>Ctrl + C</code>.</li><li><strong>Сокращённые операторы присваивания</strong>: <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>**=</code>.</li><li><strong>Множественное присваивание и обмен значений</strong>: <code>a, b = 1, 2</code>, <code>a, b = b, a</code>.</li><li><strong>Моржовый оператор</strong> <code>:=</code> присваивает значение прямо внутри выражения:</li></ul>
+<pre><code><span class="k">while</span> (line := <span class="b">input</span>()) != <span class="s">'стоп'</span>:
+    <span class="b">print</span>(<span class="s">'Ввод:'</span>, line)</code></pre>
+<ul><li>Типовые задачи: сумма и количество введённых чисел, поиск максимума (хранить текущий максимум и сравнивать с каждым новым), цифры числа через <code>% 10</code> и <code>// 10</code>, ввод до специального значения.</li></ul></section>
+<section class="topic" id="t4" hidden><h2>5. Цикл for</h2>
+<pre><code><span class="k">for</span> letter <span class="k">in</span> <span class="s">'Python'</span>:       <span class="c"># по элементам (здесь — по символам строки)</span>
+    <span class="b">print</span>(letter)
+
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">5</span>):            <span class="c"># 0, 1, 2, 3, 4</span>
+    <span class="b">print</span>(i)</code></pre>
+<p><code>for</code> используют, когда число повторений известно или нужно перебрать элементы коллекции.</p>
+<p><strong>range():</strong></p>
+<ul><li><code>range(n)</code> — от 0 до <code>n - 1</code>;</li><li><code>range(a, b)</code> — от <code>a</code> до <code>b - 1</code>;</li><li><code>range(a, b, step)</code> — с шагом <code>step</code> (может быть отрицательным: <code>range(10, 0, -1)</code>).</li></ul>
+<p>Правая граница <strong>не включается</strong>. Для счётчиков допустимы имена <code>i</code>, <code>j</code>, <code>k</code>.</p>
+<p><strong>Аргументы print:</strong></p>
+<pre><code><span class="b">print</span>(<span class="s">'a'</span>, <span class="s">'b'</span>, sep=<span class="s">'-'</span>)      <span class="c"># a-b — разделитель</span>
+<span class="b">print</span>(<span class="s">'a'</span>, end=<span class="s">''</span>)            <span class="c"># без перевода строки</span></code></pre>
+<p>По PEP8 вокруг <code>=</code> в именованных аргументах пробелы <strong>не нужны</strong>.</p>
+<p><strong>Кодирование символов:</strong> <code>ord('A')</code> — код символа (65), <code>chr(65)</code> — символ по коду. Буквы одного регистра идут подряд, поэтому с кодами удобно сдвигать буквы (шифр Цезаря). Следите, чтобы не выйти за границы алфавита.</p></section>
+<section class="topic" id="t5" hidden><h2>6. Прерывание циклов. Вложенные циклы</h2>
+<ul><li><code>break</code> — выход из цикла целиком.</li><li><code>continue</code> — пропуск остатка тела и переход к следующей итерации.</li><li><strong>Флаги</strong> — логические переменные, запоминающие, что произошло (<code>found = False</code>, затем <code>found = True</code>).</li><li>**<code>else</code> у цикла<strong> выполняется, если цикл завершился сам, </strong>без <code>break</code>**:</li></ul>
+<pre><code><span class="k">for</span> x <span class="k">in</span> numbers:
+    <span class="k">if</span> x &lt; <span class="n">0</span>:
+        <span class="b">print</span>(<span class="s">'Есть отрицательное'</span>)
+        <span class="k">break</span>
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">'Отрицательных нет'</span>)</code></pre>
+<p><strong>Вложенные циклы:</strong> внутренний цикл полностью выполняется на каждом шаге внешнего.</p>
+<pre><code><span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>):
+    <span class="k">for</span> j <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>):
+        <span class="b">print</span>(i * j, end=<span class="s">' '</span>)
+    <span class="b">print</span>()</code></pre>
+<p><code>break</code> выходит только из ближайшего цикла. Чтобы выйти из нескольких, используют флаг или выносят код в функцию. Вложенность больше 3 — признак того, что что-то делается не так, к тому же вложенные циклы сильно замедляют программу на больших данных.</p>
+<p><strong>Отладка:</strong> запуск в режиме отладчика, точки останова, пошаговое выполнение, просмотр значений переменных, трассировочные таблицы. Обязательно проверяйте программу на крайних случаях.</p></section>
+<section class="topic" id="t6" hidden><h2>7. Строки и кортежи</h2>
+<h3>Строка</h3>
+<p>Строка — <strong>упорядоченная неизменяемая</strong> коллекция символов. Изменить символ нельзя, можно только создать новую строку.</p>
+<pre><code>s = <span class="s">'Python'</span>
+s[<span class="n">0</span>]        <span class="c"># 'P' — индексация с нуля</span>
+s[-<span class="n">1</span>]       <span class="c"># 'n' — с конца</span>
+<span class="b">len</span>(s)      <span class="c"># 6</span></code></pre>
+<h3>Срезы</h3>
+<p><code>s[start:stop:step]</code> — от <code>start</code> до <code>stop</code> (не включая), с шагом <code>step</code>.</p>
+<pre><code>s[<span class="n">1</span>:<span class="n">4</span>]      <span class="c"># 'yth'</span>
+s[:<span class="n">3</span>]       <span class="c"># 'Pyt'</span>
+s[<span class="n">3</span>:]       <span class="c"># 'hon'</span>
+s[::-<span class="n">1</span>]     <span class="c"># 'nohtyP' — строка наоборот</span>
+s[::<span class="n">2</span>]      <span class="c"># 'Pto'</span></code></pre>
+<h3>Методы строк</h3>
+<p>Методы возвращают <strong>новую</strong> строку, исходная не меняется.</p>
+<div class="tw"><table><thead><tr><th>Метод</th><th>Что делает</th></tr></thead><tbody><tr><td><code>upper()</code>, <code>lower()</code>, <code>title()</code>, <code>capitalize()</code></td><td>меняют регистр</td></tr><tr><td><code>find(x)</code>, <code>index(x)</code></td><td>индекс подстроки (<code>find</code> вернёт <code>-1</code>, <code>index</code> вызовет ошибку)</td></tr><tr><td><code>count(x)</code></td><td>сколько раз встречается подстрока</td></tr><tr><td><code>replace(a, b)</code></td><td>замена</td></tr><tr><td><code>strip()</code>, <code>lstrip()</code>, <code>rstrip()</code></td><td>убирают пробелы по краям</td></tr><tr><td><code>startswith()</code>, <code>endswith()</code></td><td>начинается / заканчивается на</td></tr><tr><td><code>isdigit()</code>, <code>isalpha()</code>, <code>isalnum()</code>, <code>isupper()</code>, <code>islower()</code></td><td>проверки содержимого</td></tr></tbody></table></div>
+<h3>Кортеж (tuple)</h3>
+<p>Упорядоченная <strong>неизменяемая</strong> коллекция произвольных элементов:</p>
+<pre><code>point = (<span class="n">3</span>, <span class="n">4</span>)
+single = (<span class="n">5</span>,)            <span class="c"># кортеж из одного элемента — запятая обязательна</span>
+x, y = point             <span class="c"># распаковка</span></code></pre>
+<p>Индексы, срезы, <code>len</code>, <code>in</code>, перебор через <code>for</code> работают так же, как у строк. Кортежи сравниваются поэлементно слева направо.</p>
+<h3>Системы счисления</h3>
+<p><code>bin(x)</code> — в двоичную (<code>'0b101'</code>), <code>oct(x)</code> — в восьмеричную, <code>hex(x)</code> — в шестнадцатеричную, <code>int('101', 2)</code> — из любой системы в десятичную.</p></section>
+<section class="topic" id="t7" hidden><h2>8. Списки</h2>
+<p>Список (<code>list</code>) — <strong>упорядоченная изменяемая</strong> коллекция. Может содержать элементы разных типов, в том числе другие списки.</p>
+<pre><code>fruits = [<span class="s">'яблоко'</span>, <span class="s">'банан'</span>, <span class="s">'вишня'</span>]
+empty = []
+chars = <span class="b">list</span>(<span class="s">'hello'</span>)            <span class="c"># ['h', 'e', 'l', 'l', 'o']</span>
+numbers = <span class="b">list</span>(<span class="b">range</span>(<span class="n">5</span>))         <span class="c"># [0, 1, 2, 3, 4]</span></code></pre>
+<p>Индексы, срезы, <code>len</code>, <code>in</code>, <code>+</code> и <code>*</code> работают как у строк. В отличие от строк и кортежей, элементы можно менять: <code>fruits[0] = 'груша'</code>.</p>
+<h3>Методы списков</h3>
+<div class="tw"><table><thead><tr><th>Метод</th><th>Что делает</th></tr></thead><tbody><tr><td><code>append(x)</code></td><td>добавляет в конец</td></tr><tr><td><code>insert(i, x)</code></td><td>вставляет на позицию <code>i</code></td></tr><tr><td><code>extend(other)</code></td><td>добавляет все элементы другой коллекции</td></tr><tr><td><code>remove(x)</code></td><td>удаляет первое вхождение значения</td></tr><tr><td><code>pop(i)</code></td><td>удаляет и возвращает элемент (по умолчанию последний)</td></tr><tr><td><code>index(x)</code>, <code>count(x)</code></td><td>поиск и подсчёт</td></tr><tr><td><code>reverse()</code></td><td>разворачивает на месте</td></tr><tr><td><code>clear()</code></td><td>очищает</td></tr><tr><td><code>copy()</code></td><td>создаёт копию</td></tr></tbody></table></div>
+<p>Список — изменяемый тип. Поэтому <code>b = a</code> <strong>не копирует</strong> список: обе переменные указывают на один и тот же объект. Копия: <code>b = a.copy()</code> или <code>b = a[:]</code>.</p>
+<h3>Сортировка</h3>
+<pre><code>nums.sort()                    <span class="c"># на месте, возвращает None</span>
+nums.sort(reverse=<span class="k">True</span>)        <span class="c"># по убыванию</span>
+new = <span class="b">sorted</span>(nums)             <span class="c"># новый список, исходный не меняется</span>
+<span class="b">sorted</span>(words, key=<span class="b">len</span>)         <span class="c"># сортировка по ключу</span></code></pre>
+<h3>Запаковка и распаковка</h3>
+<pre><code>a, b, c = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]           <span class="c"># распаковка</span>
+first, *rest = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]   <span class="c"># first = 1, rest = [2, 3, 4]</span></code></pre></section>
+<section class="topic" id="t8" hidden><h2>9. Списочные выражения</h2>
+<p>Короткая запись создания списка вместо цикла с <code>append</code>:</p>
+<pre><code>squares = [x * x <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">10</span>)]
+
+<span class="c"># с условием (фильтрация)</span>
+evens = [x <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">20</span>) <span class="k">if</span> x % <span class="n">2</span> == <span class="n">0</span>]
+
+<span class="c"># с тернарным оператором (выбор значения)</span>
+labels = [<span class="s">'чёт'</span> <span class="k">if</span> x % <span class="n">2</span> == <span class="n">0</span> <span class="k">else</span> <span class="s">'нечёт'</span> <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">5</span>)]
+
+<span class="c"># для вложенных списков</span>
+matrix = [[i * j <span class="k">for</span> j <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>)] <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>)]</code></pre>
+<ul><li>Условие <strong>в конце</strong> (<code>if</code> после <code>for</code>) — <strong>фильтр</strong>.</li><li>Условие <strong>в начале</strong> с <code>else</code> — <strong>выбор значения</strong> (тернарный оператор <code>A if условие else B</code>).</li><li>Любое списочное выражение можно переписать циклами. Используйте их, когда запись остаётся читаемой, и не превращайте код в монстра.</li></ul></section>
+<section class="topic" id="t9" hidden><h2>10. Множества</h2>
+<p>Множество (<code>set</code>) — <strong>изменяемая неупорядоченная</strong> коллекция <strong>уникальных</strong> элементов. Элементы должны быть неизменяемыми (хешируемыми): числа, строки, кортежи.</p>
+<pre><code>s = {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>}
+empty = <span class="b">set</span>()                  <span class="c"># {} — это пустой словарь, а не множество!</span>
+unique = <span class="b">set</span>([<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>])  <span class="c"># {1, 2, 3} — удаление дубликатов</span></code></pre>
+<p>Индексов и срезов нет. Проверка <code>x in s</code> работает очень быстро.</p>
+<h3>Методы и операции</h3>
+<div class="tw"><table><thead><tr><th>Операция</th><th>Запись</th></tr></thead><tbody><tr><td>добавить элемент</td><td><code>s.add(x)</code></td></tr><tr><td>удалить</td><td><code>s.remove(x)</code> (ошибка, если нет), <code>s.discard(x)</code> (без ошибки), <code>s.pop()</code></td></tr><tr><td>объединение</td><td><code>a | b</code> или <code>a.union(b)</code></td></tr><tr><td>пересечение</td><td><code>a &amp; b</code> или <code>a.intersection(b)</code></td></tr><tr><td>разность</td><td><code>a - b</code> или <code>a.difference(b)</code></td></tr><tr><td>симметричная разность</td><td><code>a ^ b</code></td></tr><tr><td>подмножество</td><td><code>a &lt;= b</code> или <code>a.issubset(b)</code></td></tr></tbody></table></div>
+<h3>None</h3>
+<p><code>None</code> — специальный объект, означающий «ничего / нет значения». Сравнивать с ним принято через <code>is None</code> / <code>is not None</code>. Например, метод <code>list.sort()</code> возвращает <code>None</code>.</p></section>
+<section class="topic" id="t10" hidden><h2>11. Словари</h2>
+<p>Словарь (<code>dict</code>) — коллекция пар <strong>ключ → значение</strong>. Ключи уникальны и неизменяемы (числа, строки, кортежи). С Python 3.7 словарь сохраняет порядок добавления элементов.</p>
+<pre><code>heroes = {<span class="s">'Бэтмен'</span>: <span class="s">'batcave@example.com'</span>, <span class="s">'Флэш'</span>: <span class="s">'need@coffee.now'</span>}
+empty = {}                           <span class="c"># или dict()</span>
+d = <span class="b">dict</span>(a=<span class="n">1</span>, b=<span class="n">2</span>)</code></pre>
+<h3>Получение и добавление</h3>
+<pre><code>heroes[<span class="s">'Бэтмен'</span>]                  <span class="c"># значение; KeyError, если ключа нет</span>
+heroes.get(<span class="s">'Халк'</span>)                <span class="c"># None, если ключа нет</span>
+heroes.get(<span class="s">'Халк'</span>, <span class="s">'нет данных'</span>)  <span class="c"># значение по умолчанию</span>
+heroes[<span class="s">'Супермен'</span>] = <span class="s">'fortress@solitude.org'</span>   <span class="c"># добавление / изменение</span>
+heroes.setdefault(<span class="s">'Робин'</span>, <span class="s">'—'</span>)   <span class="c"># добавит, только если ключа ещё нет</span>
+<span class="s">'Флэш'</span> <span class="k">in</span> heroes                  <span class="c"># проверка наличия ключа</span></code></pre>
+<h3>Другие методы</h3>
+<ul><li><code>pop(key)</code> — удалить и вернуть значение; <code>del d[key]</code> — удалить;</li><li><code>update(other)</code> — объединить словари;</li><li><code>copy()</code>, <code>clear()</code>.</li></ul>
+<h3>Обход словаря</h3>
+<pre><code><span class="k">for</span> key <span class="k">in</span> d:                   <span class="c"># по ключам (то же, что d.keys())</span>
+    <span class="b">print</span>(key)
+<span class="k">for</span> value <span class="k">in</span> d.values():        <span class="c"># по значениям</span>
+    <span class="b">print</span>(value)
+<span class="k">for</span> key, value <span class="k">in</span> d.items():    <span class="c"># по парам</span>
+    <span class="b">print</span>(key, value)</code></pre>
+<p>Словари используются повсюду: многие алгоритмы со словарями работают намного быстрее, чем со списками; конфигурации и обмен данными в интернете устроены похоже.</p></section>
+<section class="topic" id="t11" hidden><h2>12. Преобразования коллекций</h2>
+<h3>split() и join()</h3>
+<pre><code><span class="s">'яблоко банан вишня'</span>.split()        <span class="c"># ['яблоко', 'банан', 'вишня']</span>
+<span class="s">'1,2,3'</span>.split(<span class="s">','</span>)                  <span class="c"># ['1', '2', '3'] — свой разделитель</span>
+nums = <span class="b">list</span>(<span class="b">map</span>(<span class="b">int</span>, <span class="b">input</span>().split()))   <span class="c"># ввод чисел в одну строку в список</span>
+
+<span class="s">', '</span>.join([<span class="s">'а'</span>, <span class="s">'б'</span>, <span class="s">'в'</span>])           <span class="c"># 'а, б, в'</span></code></pre>
+<p><code>join</code> вызывается у <strong>строки-разделителя</strong> и принимает коллекцию <strong>строк</strong> (числа нужно сначала преобразовать в строки).</p>
+<h3>Заполнение и выравнивание</h3>
+<div class="tw"><table><thead><tr><th>Метод</th><th>Результат для <code>'кот'</code>, ширина 7</th></tr></thead><tbody><tr><td><code>ljust(7)</code></td><td><code>'кот    '</code> — по левому краю</td></tr><tr><td><code>rjust(7)</code></td><td><code>'    кот'</code> — по правому краю</td></tr><tr><td><code>center(7)</code></td><td><code>'  кот  '</code> — по центру</td></tr><tr><td><code>zfill(5)</code></td><td>дополняет нулями слева: <code>'7'.zfill(3)</code> → <code>'007'</code></td></tr></tbody></table></div>
+<p>Вторым аргументом можно задать символ-заполнитель: <code>'кот'.ljust(7, '.')</code>.</p>
+<h3>Вложенные списки</h3>
+<pre><code>matrix = [[<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>], [<span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>]]
+matrix[<span class="n">1</span>][<span class="n">2</span>]                      <span class="c"># 6</span>
+<span class="k">for</span> row <span class="k">in</span> matrix:
+    <span class="k">for</span> x <span class="k">in</span> row:
+        <span class="b">print</span>(x, end=<span class="s">' '</span>)
+
+<span class="c"># Ловушка: [[0] * 3] * 3 создаёт три ссылки на ОДИН список.</span>
+grid = [[<span class="n">0</span>] * <span class="n">3</span> <span class="k">for</span> _ <span class="k">in</span> <span class="b">range</span>(<span class="n">3</span>)]   <span class="c"># правильно</span></code></pre></section>
+<section class="topic" id="t12" hidden><h2>13. Сложные коллекции и генераторы</h2>
+<h3>Выражения для множеств и словарей</h3>
+<pre><code>{x % <span class="n">5</span> <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">20</span>)}                   <span class="c"># множество</span>
+{word: <span class="b">len</span>(word) <span class="k">for</span> word <span class="k">in</span> words}          <span class="c"># словарь</span></code></pre>
+<h3>Генераторы</h3>
+<p>Генератор вычисляет значения <strong>лениво</strong>, по одному, и не хранит всё в памяти — подходит для больших данных. Генераторное выражение записывается в круглых скобках:</p>
+<pre><code>gen = (x * x <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">1_000_000</span>))
+<span class="b">sum</span>(x * x <span class="k">for</span> x <span class="k">in</span> <span class="b">range</span>(<span class="n">100</span>))     <span class="c"># скобки можно опустить, если это единственный аргумент</span></code></pre>
+<p>Генератор можно пройти только один раз. Создать свой генератор можно функцией с <code>yield</code>:</p>
+<pre><code><span class="k">def</span> count_up(n):
+    <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(n):
+        <span class="k">yield</span> i</code></pre>
+<h3>Словари: ещё приёмы</h3>
+<ul><li><code>dict.fromkeys(keys, value)</code> — словарь, где у всех ключей одно значение по умолчанию;</li><li>словари комбинируются с другими коллекциями (значение — список, множество или другой словарь).</li></ul>
+<h3>Модуль itertools</h3>
+<p>Эффективные инструменты для комбинаторики и обхода коллекций:</p>
+<pre><code><span class="k">from</span> itertools <span class="k">import</span> permutations, combinations, product
+
+<span class="b">list</span>(permutations([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]))          <span class="c"># все перестановки</span>
+<span class="b">list</span>(combinations([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>], <span class="n">2</span>))    <span class="c"># сочетания по 2</span>
+<span class="b">list</span>(product(<span class="s">'ab'</span>, repeat=<span class="n">2</span>))          <span class="c"># декартово произведение</span></code></pre>
+<h3>Модуль collections</h3>
+<ul><li><code>Counter</code> — подсчёт повторов (<code>Counter('hello')</code>);</li><li><code>defaultdict</code> — словарь со значением по умолчанию для отсутствующих ключей;</li><li><code>deque</code> — двусторонняя очередь с быстрым добавлением и удалением с обоих концов;</li><li><code>namedtuple</code> — кортеж с именованными полями.</li></ul></section>
+<section class="topic" id="t13" hidden><h2>Шпаргалка: коллекции</h2>
+<div class="tw"><table><thead><tr><th>Тип</th><th>Порядок</th><th>Изменяемость</th><th>Дубликаты</th><th>Литерал</th></tr></thead><tbody><tr><td><code>str</code></td><td>да</td><td>нет</td><td>да</td><td><code>'abc'</code></td></tr><tr><td><code>tuple</code></td><td>да</td><td>нет</td><td>да</td><td><code>(1, 2)</code></td></tr><tr><td><code>list</code></td><td>да</td><td><strong>да</strong></td><td>да</td><td><code>[1, 2]</code></td></tr><tr><td><code>set</code></td><td>нет</td><td><strong>да</strong></td><td>нет</td><td><code>{1, 2}</code></td></tr><tr><td><code>dict</code></td><td>по добавлению</td><td><strong>да</strong></td><td>ключи уникальны</td><td><code>{'a': 1}</code></td></tr></tbody></table></div></section>
+<section class="topic" id="t14" hidden><h2>Правила PEP8 из курса</h2>
+<ul><li>пробел вокруг <code>=</code>, операторов сравнения и арифметики; пробел после запятой;</li><li>нет пробела перед <code>(</code> при вызове функции и вокруг <code>=</code> в именованных аргументах (<code>sep='-'</code>);</li><li>имена переменных — <code>snake_case</code>, осмысленные и английские;</li><li>отступ — 4 пробела;</li><li>импорты — в начале файла, отделены пустой строкой;</li><li>длина строки — до 79 символов (в системе — до 110);</li><li>проверка вхождения: <code>x not in s</code>, а не <code>not (x in s)</code>.</li></ul></section>
+<div class="pager">
+  <button id="prev">← Назад</button>
+  <button id="done">Прочитано</button>
+  <button id="next" class="primary">Дальше →</button>
+</div>
+<p class="hint" id="hint"></p>
+</main>
+<script>
+(function(){
+var NAV=[{"id": "t0", "num": "1", "name": "Знакомство со средой"}, {"id": "t1", "num": "2", "name": "Простые встроенные функции, math"}, {"id": "t2", "num": "3", "name": "Условный оператор"}, {"id": "t3", "num": "4", "name": "Цикл while"}, {"id": "t4", "num": "5", "name": "Цикл for"}, {"id": "t5", "num": "6", "name": "Прерывание циклов. Вложенные циклы"}, {"id": "t6", "num": "7", "name": "Строки и кортежи"}, {"id": "t7", "num": "8", "name": "Списки"}, {"id": "t8", "num": "9", "name": "Списочные выражения"}, {"id": "t9", "num": "10", "name": "Множества"}, {"id": "t10", "num": "11", "name": "Словари"}, {"id": "t11", "num": "12", "name": "Преобразования коллекций"}, {"id": "t12", "num": "13", "name": "Сложные коллекции и генераторы"}, {"id": "t13", "num": "", "name": "Шпаргалка: коллекции"}, {"id": "t14", "num": "", "name": "Правила PEP8 из курса"}];
+var side=document.getElementById('side'),scrim=document.getElementById('scrim'),q=document.getElementById('q');
+var cur=0,done={};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+try{done=JSON.parse(ls('done')||'{}')}catch(e){done={}}
+var secs=NAV.map(function(n){return document.getElementById(n.id)});
+var texts=secs.map(function(s){return s.textContent.toLowerCase()});
+
+function buildNav(filter){
+  side.innerHTML='';
+  var shown=0;
+  NAV.forEach(function(n,i){
+    if(filter&&texts[i].indexOf(filter)<0)return;
+    shown++;
+    var a=document.createElement('a');a.href='#'+n.id;a.dataset.i=i;
+    a.className=(i===cur?'active ':'')+(done[n.id]?'done':'');
+    a.innerHTML='<span class="no">'+(n.num||'•')+'</span><span class="nm"></span>';
+    a.querySelector('.nm').textContent=n.name;
+    side.appendChild(a);
+  });
+  if(!shown){var d=document.createElement('div');d.className='empty';d.textContent='Ничего не найдено';side.appendChild(d)}
+}
+function clearMarks(root){
+  root.querySelectorAll('mark').forEach(function(m){var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()});
+}
+function markText(root,term){
+  if(!term)return null;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],n;
+  while(n=w.nextNode())nodes.push(n);
+  var first=null,lt=term.toLowerCase();
+  nodes.forEach(function(t){
+    var s=t.nodeValue,l=s.toLowerCase(),at=l.indexOf(lt);
+    if(at<0)return;
+    var frag=document.createDocumentFragment(),pos=0;
+    while(at>=0){
+      frag.appendChild(document.createTextNode(s.slice(pos,at)));
+      var m=document.createElement('mark');m.textContent=s.slice(at,at+lt.length);frag.appendChild(m);
+      if(!first)first=m;
+      pos=at+lt.length;at=l.indexOf(lt,pos);
+    }
+    frag.appendChild(document.createTextNode(s.slice(pos)));
+    t.parentNode.replaceChild(frag,t);
+  });
+  return first;
+}
+function show(i,noScroll){
+  if(i<0||i>=NAV.length)return;
+  secs.forEach(function(s){clearMarks(s);s.hidden=true});
+  cur=i;secs[i].hidden=false;
+  var term=q.value.trim(),first=markText(secs[i],term);
+  buildNav(term.toLowerCase());
+  document.getElementById('prev').disabled=i===0;
+  document.getElementById('next').disabled=i===NAV.length-1;
+  var d=document.getElementById('done');d.textContent=done[NAV[i].id]?'Прочитано ✓':'Отметить прочитанным';
+  var n=Object.keys(done).length;
+  document.getElementById('hint').textContent='Прочитано тем: '+n+' из '+NAV.length;
+  document.title=NAV[i].name+' — Python 26/27';
+  ls('last',i);
+  if(!noScroll){if(first)first.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
+  closeNav();
+}
+function openNav(){side.classList.add('open');scrim.classList.add('on')}
+function closeNav(){side.classList.remove('open');scrim.classList.remove('on')}
+document.getElementById('menu').onclick=function(){side.classList.contains('open')?closeNav():openNav()};
+scrim.onclick=closeNav;
+side.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash)show(cur,true)});
+document.getElementById('prev').onclick=function(){go(cur-1)};
+document.getElementById('next').onclick=function(){go(cur+1)};
+document.getElementById('done').onclick=function(){
+  var id=NAV[cur].id;if(done[id])delete done[id];else done[id]=1;
+  ls('done',JSON.stringify(done));show(cur,true);
+};
+function go(i){if(i<0||i>=NAV.length)return;location.hash='t'+i}
+window.addEventListener('hashchange',route);
+function route(){
+  var m=/^#t(\d+)$/.exec(location.hash);
+  if(m){show(+m[1])}else{var l=parseInt(ls('last'),10);show(isNaN(l)?0:l,true)}
+}
+q.addEventListener('input',function(){
+  var t=q.value.trim().toLowerCase();
+  buildNav(t);
+  if(t){
+    var hit=-1;
+    if(texts[cur].indexOf(t)>=0)hit=cur;
+    else for(var i=0;i<texts.length;i++){if(texts[i].indexOf(t)>=0){hit=i;break}}
+    if(hit>=0){openNav();if(hit!==cur)show(hit,true);else{clearMarks(secs[cur]);markText(secs[cur],q.value.trim())}openNav()}
+  }else{clearMarks(secs[cur]);closeNav()}
+});
+var th=document.getElementById('theme');
+th.onclick=function(){
+  var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=dark?'light':'dark';ls('theme',r.dataset.theme);
+};
+var st=ls('theme');if(st)document.documentElement.dataset.theme=st;
+route();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>
