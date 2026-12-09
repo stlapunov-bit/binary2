@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конвертер систем счисления</title>
+<style>
+  :root{
+    --bg:#12161c;
+    --panel:#181d25;
+    --line:#2a323d;
+    --text:#e8ecf1;
+    --dim:#8891a0;
+    --accent:#5fd068;
+    --accent-dim:#2d5c33;
+    --err:#e0645a;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#f3f1ea;
+      --panel:#ffffff;
+      --line:#dcd7c9;
+      --text:#1c1f24;
+      --dim:#6b6455;
+      --accent:#2f7d3a;
+      --accent-dim:#cfe6d1;
+    }
+  }
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Iosevka","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  main{
+    width:100%;
+    max-width:480px;
+  }
+  h1{
+    font-size:1.05rem;
+    font-weight:600;
+    letter-spacing:.01em;
+    margin:0 0 4px;
+    color:var(--text);
+  }
+  p.sub{
+    margin:0 0 28px;
+    color:var(--dim);
+    font-size:.85rem;
+    line-height:1.5;
+  }
+  .field{
+    margin-bottom:14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--panel);
+    padding:12px 14px;
+    transition:border-color .15s ease;
+  }
+  .field:focus-within{
+    border-color:var(--accent);
+  }
+  .field label{
+    display:block;
+    font-size:.7rem;
+    color:var(--dim);
+    margin-bottom:6px;
+    letter-spacing:.03em;
+  }
+  .field input{
+    width:100%;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:inherit;
+    font-size:1.15rem;
+    letter-spacing:.02em;
+    padding:0;
+  }
+  .field.invalid{
+    border-color:var(--err);
+  }
+  .hint{
+    min-height:18px;
+    font-size:.75rem;
+    color:var(--err);
+    margin:-4px 0 16px 2px;
+  }
+  .base-tag{
+    display:inline-block;
+    font-size:.65rem;
+    color:var(--accent);
+    background:var(--accent-dim);
+    border-radius:5px;
+    padding:1px 6px;
+    margin-left:6px;
+    vertical-align:middle;
+  }
+  footer{
+    margin-top:22px;
+    font-size:.72rem;
+    color:var(--dim);
+    line-height:1.5;
+  }
+  .divider{
+    border:none;
+    border-top:1px solid var(--line);
+    margin:34px 0 24px;
+  }
+  .result{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:10px 2px;
+    border-bottom:1px solid var(--line);
+    gap:12px;
+  }
+  .result:last-child{
+    border-bottom:none;
+  }
+  .result .k{
+    font-size:.78rem;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .result .v{
+    font-size:1rem;
+    color:var(--accent);
+    text-align:right;
+    word-break:break-all;
+  }
+  .octets{
+    font-size:.68rem;
+    color:var(--dim);
+    letter-spacing:.02em;
+    margin:-6px 0 16px 2px;
+    word-break:break-all;
+  }
+  .steps{
+    margin-top:26px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 14px;
+    background:var(--panel);
+  }
+  .steps-title{
+    font-size:.78rem;
+    color:var(--dim);
+    margin-bottom:12px;
+    letter-spacing:.02em;
+  }
+  .binline{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:.92rem;
+    line-height:1.6;
+    word-break:break-all;
+  }
+  .binline .lbl{
+    color:var(--dim);
+    font-size:.78rem;
+    white-space:nowrap;
+    padding-top:2px;
+  }
+  .binline .bits{
+    text-align:right;
+  }
+  .hbit{
+    color:var(--accent);
+    font-weight:700;
+  }
+  .hr-thin{
+    border:none;
+    border-top:1px solid var(--line);
+    margin:8px 0;
+  }
+  .bittable{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-size:.85rem;
+  }
+  .bittable td{
+    padding:4px 4px;
+    border-bottom:1px solid var(--line);
+    text-align:center;
+  }
+  .bittable td:first-child{
+    text-align:left;
+    color:var(--dim);
+    font-size:.78rem;
+  }
+  .sum-line{
+    margin-top:10px;
+    font-size:.85rem;
+    color:var(--accent);
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Системы счисления</h1>
+  <p class="sub">Введите число в любое поле — остальные пересчитаются сразу.</p>
+
+  <div class="field" id="f-dec">
+    <label>Десятичное <span class="base-tag">10</span></label>
+    <input id="dec" inputmode="numeric" placeholder="напр. 42" autocomplete="off">
+  </div>
+
+  <div class="field" id="f-bin">
+    <label>Двоичное <span class="base-tag">2</span></label>
+    <input id="bin" inputmode="numeric" placeholder="напр. 101010" autocomplete="off">
+  </div>
+
+  <div class="field" id="f-oct">
+    <label>Восьмеричное <span class="base-tag">8</span></label>
+    <input id="oct" inputmode="numeric" placeholder="напр. 52" autocomplete="off">
+  </div>
+
+  <div class="field" id="f-hex">
+    <label>Шестнадцатеричное <span class="base-tag">16</span></label>
+    <input id="hex" inputmode="text" placeholder="напр. 2A" autocomplete="off">
+  </div>
+
+  <div class="hint" id="hint"></div>
+
+  <footer>Поддерживаются целые неотрицательные числа. Введённое поле остаётся как есть, остальные обновляются автоматически.</footer>
+
+  <hr class="divider">
+
+  <h1>IP-адрес и маска подсети</h1>
+  <p class="sub">Введите IP-адрес и маску — калькулятор посчитает адрес сети и номер компьютера в ней.</p>
+
+  <div class="field" id="f-ip">
+    <label>IP-адрес</label>
+    <input id="ip" inputmode="decimal" placeholder="напр. 192.168.104.109" autocomplete="off">
+  </div>
+  <div class="octets" id="ip-bin"></div>
+
+  <div class="field" id="f-mask">
+    <label>Маска подсети</label>
+    <input id="mask" inputmode="decimal" placeholder="напр. 255.255.255.252" autocomplete="off">
+  </div>
+  <div class="octets" id="mask-bin"></div>
+
+  <div class="hint" id="ip-hint"></div>
+
+  <div id="ip-results" style="margin-top:8px;"></div>
+  <div id="ip-steps"></div>
+
+  <footer>Адрес сети = IP AND маска. Номер компьютера = IP AND (NOT маска).</footer>
+</main>
+
+<script>
+  const fields = {
+    dec: {el: document.getElementById('dec'), base: 10},
+    bin: {el: document.getElementById('bin'), base: 2},
+    oct: {el: document.getElementById('oct'), base: 8},
+    hex: {el: document.getElementById('hex'), base: 16},
+  };
+  const hint = document.getElementById('hint');
+
+  function clearInvalid(){
+    Object.keys(fields).forEach(k=>{
+      document.getElementById('f-'+k).classList.remove('invalid');
+    });
+    hint.textContent = '';
+  }
+
+  function updateFrom(sourceKey){
+    const src = fields[sourceKey];
+    const raw = src.el.value.trim();
+    clearInvalid();
+
+    if(raw === ''){
+      Object.keys(fields).forEach(k=>{
+        if(k !== sourceKey) fields[k].el.value = '';
+      });
+      return;
+    }
+
+    const value = parseInt(raw, src.base);
+    const validPattern = {
+      2: /^[01]+$/,
+      8: /^[0-7]+$/,
+      10: /^[0-9]+$/,
+      16: /^[0-9a-fA-F]+$/,
+    }[src.base];
+
+    if(isNaN(value) || !validPattern.test(raw)){
+      document.getElementById('f-'+sourceKey).classList.add('invalid');
+      hint.textContent = 'Не похоже на число в этой системе счисления.';
+      return;
+    }
+
+    Object.keys(fields).forEach(k=>{
+      if(k === sourceKey) return;
+      fields[k].el.value = value.toString(fields[k].base).toUpperCase();
+    });
+  }
+
+  Object.keys(fields).forEach(key=>{
+    fields[key].el.addEventListener('input', ()=>updateFrom(key));
+  });
+
+  // starter example
+  fields.dec.el.value = '42';
+  updateFrom('dec');
+
+  // ---- IP / subnet calculator ----
+  const ipEl = document.getElementById('ip');
+  const maskEl = document.getElementById('mask');
+  const ipHint = document.getElementById('ip-hint');
+  const ipBinEl = document.getElementById('ip-bin');
+  const maskBinEl = document.getElementById('mask-bin');
+  const resultsEl = document.getElementById('ip-results');
+  const stepsEl = document.getElementById('ip-steps');
+
+  function dottedBinHighlight(octets, hostBitsCount){
+    const full = octets.map(o => o.toString(2).padStart(8,'0')).join('');
+    const bitsFromEnd = full.length - hostBitsCount;
+    let out = '';
+    for(let i=0;i<full.length;i++){
+      if(i>0 && i%8===0) out += '.';
+      const isHost = i >= bitsFromEnd;
+      out += isHost ? `<span class="hbit">${full[i]}</span>` : full[i];
+    }
+    return out;
+  }
+
+  function buildSteps(ipOctets, maskOctets, prefix, netOctets, hostInt){
+    const hostBitsCount = 32 - prefix;
+    const ipBinH = dottedBinHighlight(ipOctets, hostBitsCount);
+    const maskBinH = dottedBinHighlight(maskOctets, hostBitsCount);
+    const netBinH = dottedBinHighlight(netOctets, 0);
+
+    let html = '<div class="steps"><div class="steps-title">Пошагово (зелёным — биты хоста)</div>';
+    html += `<div class="binline"><span class="lbl">IP</span><span class="bits">${ipBinH}</span></div>`;
+    html += `<div class="binline"><span class="lbl">Маска</span><span class="bits">${maskBinH}</span></div>`;
+    html += `<hr class="hr-thin">`;
+    html += `<div class="binline"><span class="lbl">IP AND маска</span><span class="bits">${netBinH}</span></div>`;
+    html += `<div class="binline"><span class="lbl">= адрес сети</span><span class="bits">${netOctets.join('.')}</span></div>`;
+
+    if(hostBitsCount > 0 && hostBitsCount <= 16){
+      const fullIp = ipOctets.map(o=>o.toString(2).padStart(8,'0')).join('');
+      const hostBits = fullIp.slice(32-hostBitsCount);
+      let rows = '';
+      let sumParts = [];
+      let sum = 0;
+      for(let i=0;i<hostBitsCount;i++){
+        const weight = Math.pow(2, hostBitsCount-1-i);
+        const bit = hostBits[i];
+        const contrib = bit === '1' ? weight : 0;
+        sum += contrib;
+        rows += `<tr><td>2^${hostBitsCount-1-i}</td><td>${bit}</td><td>${contrib}</td></tr>`;
+        if(bit === '1') sumParts.push(String(weight));
+      }
+      html += `<div class="steps-title" style="margin-top:14px;">Биты хоста → номер компьютера</div>`;
+      html += `<table class="bittable"><tr><td>Вес</td><td>Бит</td><td>Вклад</td></tr>${rows}</table>`;
+      html += `<div class="sum-line">Номер компьютера = ${sumParts.length ? sumParts.join(' + ') : '0'} = ${sum}</div>`;
+    } else if(hostBitsCount > 16){
+      html += `<div class="steps-title" style="margin-top:14px;">Номер компьютера</div>`;
+      html += `<div class="sum-line">Биты хоста (последние ${hostBitsCount}) → ${hostInt}</div>`;
+    }
+
+    if(hostBitsCount >= 2){
+      html += `<div class="sum-line" style="color:var(--dim);margin-top:8px;">Число адресов узлов: 2^${hostBitsCount} − 2 = ${Math.pow(2,hostBitsCount)-2}</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function parseIPv4(str){
+    const parts = str.trim().split('.');
+    if(parts.length !== 4) return null;
+    const octets = [];
+    for(const p of parts){
+      if(!/^\d{1,3}$/.test(p)) return null;
+      const n = parseInt(p, 10);
+      if(n < 0 || n > 255) return null;
+      octets.push(n);
+    }
+    return octets;
+  }
+
+  function octetsToBin(octets){
+    return octets.map(o => o.toString(2).padStart(8,'0')).join('.');
+  }
+
+  function octetsToInt(octets){
+    return ((octets[0]<<24) | (octets[1]<<16) | (octets[2]<<8) | octets[3]) >>> 0;
+  }
+
+  function intToOctets(n){
+    return [(n>>>24)&255, (n>>>16)&255, (n>>>8)&255, n&255];
+  }
+
+  function maskToPrefix(octets){
+    const bin = octetsToBin(octets).replace(/\./g,'');
+    // must be contiguous 1s then 0s
+    if(!/^1*0*$/.test(bin)) return null;
+    return (bin.match(/1/g) || []).length;
+  }
+
+  function updateIPCalc(){
+    ipHint.textContent = '';
+    document.getElementById('f-ip').classList.remove('invalid');
+    document.getElementById('f-mask').classList.remove('invalid');
+    ipBinEl.textContent = '';
+    maskBinEl.textContent = '';
+    resultsEl.innerHTML = '';
+    stepsEl.innerHTML = '';
+
+    const ipRaw = ipEl.value.trim();
+    const maskRaw = maskEl.value.trim();
+    if(ipRaw === '' && maskRaw === '') return;
+
+    const ipOctets = parseIPv4(ipRaw);
+    const maskOctets = parseIPv4(maskRaw);
+
+    if(ipRaw !== ''){
+      if(!ipOctets){
+        document.getElementById('f-ip').classList.add('invalid');
+        ipHint.textContent = 'IP-адрес должен быть в виде четырёх чисел 0–255, напр. 192.168.1.1';
+        return;
+      }
+      ipBinEl.textContent = octetsToBin(ipOctets);
+    }
+    if(maskRaw !== ''){
+      if(!maskOctets){
+        document.getElementById('f-mask').classList.add('invalid');
+        ipHint.textContent = 'Маска должна быть в виде четырёх чисел 0–255, напр. 255.255.255.0';
+        return;
+      }
+      maskBinEl.textContent = octetsToBin(maskOctets);
+    }
+
+    if(!ipOctets || !maskOctets) return;
+
+    const prefix = maskToPrefix(maskOctets);
+    if(prefix === null){
+      document.getElementById('f-mask').classList.add('invalid');
+      ipHint.textContent = 'Некорректная маска: единицы должны идти подряд, затем нули.';
+      return;
+    }
+
+    const ipInt = octetsToInt(ipOctets);
+    const maskInt = octetsToInt(maskOctets);
+    const netInt = (ipInt & maskInt) >>> 0;
+    const hostInt = (ipInt & (~maskInt)) >>> 0;
+    const bcastInt = (netInt | (~maskInt)) >>> 0;
+    const hostBits = 32 - prefix;
+    const totalHosts = hostBits >= 2 ? Math.pow(2, hostBits) - 2 : 0;
+
+    const rows = [
+      ['Адрес сети', intToOctets(netInt).join('.') + ' /' + prefix],
+      ['Номер компьютера в сети', hostInt.toString()],
+      ['Широковещательный адрес', intToOctets(bcastInt).join('.')],
+      ['Хостов в сети (макс.)', totalHosts.toString()],
+    ];
+    resultsEl.innerHTML = rows.map(([k,v]) =>
+      `<div class="result"><span class="k">${k}</span><span class="v">${v}</span></div>`
+    ).join('');
+
+    stepsEl.innerHTML = buildSteps(ipOctets, maskOctets, prefix, intToOctets(netInt), hostInt);
+  }
+
+  ipEl.addEventListener('input', updateIPCalc);
+  maskEl.addEventListener('input', updateIPCalc);
+
+  // starter example matching a typical school task
+  ipEl.value = '192.168.104.109';
+  maskEl.value = '255.255.255.252';
+  updateIPCalc();
+</script>
+</body>
+</html>
